@@ -6,7 +6,7 @@
 - Direcciones: MAX30102 0x57, MPU6050 0x68, MLX90614 0x5A.
 - El tactil CST816D conserva I2C0 en GPIO48/47.
 - `sensor_service_start()` crea una tarea que llama a `init_i2c()` del componente
-  `mpumlx` antes de leer los dispositivos. Si falla la inicializacion del bus,
+  `components/sensores` antes de leer los dispositivos. Si falla la inicializacion del bus,
   reintenta sin detener la pantalla.
 - El MPU6050 se comprueba mediante `WHO_AM_I` y se saca del modo sleep.
 - El MAX30102 se comprueba mediante `PART_ID` y se configura para 100 muestras/s
@@ -50,3 +50,7 @@ Para el MAX, comprobar primero alimentacion y cableado: el modulo se calento
 en pruebas anteriores. Si vuelve a calentarse, desconectarlo y revisar el
 hardware antes de continuar. Con el modulo estable, apoyar un dedo y esperar
 varios latidos; retirar el dedo y confirmar "Sin lectura".
+
+La secuencia completa de conexión, desconexión y registro de evidencia está en
+[`SENSORES_REALES.md`](SENSORES_REALES.md). Esta guía describe la interfaz del
+firmware; no certifica exactitud clínica ni reemplaza una prueba física.
