@@ -80,19 +80,21 @@ Criterio de salida: cerrar y abrir la app conserva el historial; lecturas duplic
 
 ## Etapa 5 — Vincha ESP32-C3 y ESP-NOW
 
-Estado al 8/11/2026: receptor ESP-NOW cargado en la C3 y comunicación física
-comprobada con el reloj. Se verificaron balizas, evento nuevo, ACK,
-restablecimiento, tres intentos sin C3 y coexistencia con BLE. Las MAC y el
-canal 1 coincidieron. El actuador permanece desconectado y sin GPIO de salida;
-faltan las especificaciones de bobinas, la validación eléctrica del driver y
-el diseño de actuación física. Ver `ETAPA5_RADIO_2026_11_08.md`.
+Estado: el flujo de alertas v3 ya comunica reloj, app y C3. El reloj espera la
+recepción de la app antes de emitir una orden ESP-NOW; la C3 confirma la orden
+aplicada y vence una orden que no se renueva. La salida GPIO5 inicia apagada.
+No se validaron placas, radio ni bobinas con esta versión, y la confirmación no
+mide corriente ni actuación física. Ver `ALERTAS_LAB.md`.
 
 - Ubicar o crear el proyecto ESP-IDF de la vincha, separado del reloj, según el esquema eléctrico real.
 - Definir mensaje, destinatario, umbrales, confirmación, reintentos y comportamiento ante pérdida de enlace.
 - Integrar ESP-NOW en el reloj y en la vincha; probar coexistencia con BLE en el ESP32-S3.
-- El actuador de la vincha debe permanecer inactivo si faltan datos válidos o se pierde comunicación.
+- El actuador de la vincha debe permanecer inactivo si faltan datos válidos, la
+  app no confirma la recepción o se pierde comunicación.
 
-Criterio de salida: con datos de prueba controlados, la vincha responde una sola vez al evento previsto y queda inactiva ante falla o desconexión.
+Criterio de salida: con datos de prueba controlados, la vincha responde solo a
+una orden vigente, confirma su aplicación y queda inactiva ante falla,
+vencimiento o desconexión.
 
 ## Etapa 6 — Alertas, sueño, batería y energía
 
@@ -110,14 +112,16 @@ Criterio de salida: cada función muestra su estado real y tiene prueba física 
 ## Mapa rápido del reloj
 
 - main/app_main.cpp: arranque, inicialización y tareas.
-- main/nera_config.h: pines, direcciones I2C, tamaños y frecuencias.
-- main/sensors/real_sensors.cpp: bus I2C1, diagnóstico, MAX30102, MLX90614, MPU6050.
+- components/sensores/include/sensor_config.h: pines y bus I2C1 externos.
+- components/sensores/sensor_service.cpp: adquisición, validez y reintentos de
+  MAX30102, MLX90614 y MPU6050.
 - main/core/app_state.h y .cpp: datos compartidos y banderas de validez.
 - main/services/health_service.cpp: snapshot y caducidad de mediciones.
 - main/services/sleep_service.cpp: estado de sueño.
 - main/connectivity/ble_manager.cpp: GATT BLE cifrado y lecturas válidas.
 - main/connectivity/espnow_diagnostic.cpp: balizas de radio de laboratorio.
-- ../Codigo Vincha/main/main.c: receptor ESP-NOW sin salida hacia actuador.
+- ../../Codigo Vincha/main/main.c: receptor ESP-NOW, vigencia de orden y salida
+  GPIO5 inicialmente apagada.
 - main/storage/storage_manager.cpp: ajustes e historial breve en NVS.
 - main/power/power_manager.cpp: brillo y atenuación.
 - main/ui/screens/watchface.cpp: aspecto y datos de Inicio.
