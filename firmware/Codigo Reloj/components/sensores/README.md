@@ -35,6 +35,19 @@ Los límites ópticos y la caducidad están al principio de
 `drivers/max30102.cpp`. Se indican para encontrar el código: **esta etapa no los
 cambió**, y ajustarlos exige otra prueba física.
 
+## Verificación
+
+Las pruebas de procesamiento viven fuera del componente, en
+`tests/heart_rate_estimator_test.cpp` y `tests/max30102_red_ir_test.cpp`.
+Comprueban en compilación ritmos sintéticos, pérdida de contacto, señal plana,
+saturación y el orden rojo/IR del FIFO. No usan la placa ni sustituyen la
+validación de I2C, alimentación, contacto óptico o temperatura real.
+
+La secuencia de conexión y la evidencia que debe guardarse en una prueba física
+se describe en `../../docs/SENSORES_REALES.md`. Mantener el componente libre de
+datos simulados: un consumidor debe revisar los indicadores de validez de
+`SensorSnapshot` antes de mostrar o transmitir una cifra.
+
 ## IMPORTANTE
 
 - Los registros y direcciones están en los headers de cada dispositivo; el MAX
